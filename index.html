@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
 <title>Barsys Intro Rounds</title>
 <style>
 :root{--ink:#161616;--mut:#77776f;--faint:#b3b3ac;--line:#e6e6e2;
-  --green:#2f7d55;--greenbg:#e9f3ec;
-  --pad:clamp(16px,4vw,28px);--stick:56px}
+  --green:#2f7d55;--greenbg:#e9f3ec;--amber:#8a5605;--red:#9c2b20;
+  --pad:clamp(16px,4vw,28px)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
@@ -16,7 +17,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 h1{font-size:clamp(22px,5.4vw,30px);letter-spacing:-.4px;margin-bottom:6px}
 .sub{font-size:clamp(13px,3.2vw,14px);color:var(--mut)}
 .sub b{color:var(--ink);font-weight:600}
-.tally{margin-top:18px;padding-bottom:4px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+
+.status{margin-top:18px;padding-bottom:4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;
+  font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.sync{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sync::before{content:"";width:7px;height:7px;border-radius:99px;background:var(--faint);flex:none}
+.sync[data-s="live"]::before{background:var(--green)}
+.sync[data-s="saving"]::before{background:var(--amber)}
+.sync[data-s="offline"]::before{background:var(--red)}
+.sync[data-s="offline"]{color:var(--red)}
 
 /* table */
 .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -81,7 +90,7 @@ tr.hide{display:none}
   td.st{padding-top:10px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
-@media print{.tablewrap{overflow:visible}table.t{min-width:0}tr.hide{display:table-row}}
+@media print{.tablewrap{overflow:visible}table.t{min-width:0}tr.hide{display:table-row}.sync{display:none}}
 </style>
 </head>
 <body>
@@ -93,7 +102,10 @@ tr.hide{display:none}
   <div class="sub">Fourteen 15&ndash;30 minute intros &mdash; every owner on the KPI plan.<br><b>Michael and Gabe</b>, Biz Ops, week one.</div>
 </header>
 
-<div class="tally" id="tally"></div>
+<div class="status">
+  <span id="tally"></span>
+  <span class="sync" id="sync" data-s="loading">Connecting</span>
+</div>
 
 <div class="tablewrap">
 <table class="t">
@@ -109,7 +121,10 @@ tr.hide{display:none}
 (function(){
 "use strict";
 
-var KEY="barsys_intro_rounds_v4";
+var CACHE="barsys_intro_rounds_cache";
+var API="/api/state";
+var POLL_MS=10000;
+var PUSH_MS=500;
 
 var STATUS=[
   {v:"Open",label:"TBD",        cls:"p-Open"},
@@ -138,30 +153,94 @@ var PEOPLE=[
   {id:"hali",     name:"Hali",     role:"Speakeasy and experiential"}
 ];
 
-/* Meetings already booked. Applied once, to a person with nothing stored yet —
-   edits made in the browser win from then on. */
-var SEED={
-  thomas:{st:"Set",meet:"Wed 10:00am",note:""}
-};
+var state=readCache(), closed={}, pending={}, timers={}, offline=false;
 
-var state=load(), closed={};
+/* ---------- storage ---------- */
 
-function load(){
-  var s={};
-  try{var r=window.localStorage.getItem(KEY);if(r)s=JSON.parse(r);}catch(e){}
-  var seeded=false;
-  Object.keys(SEED).forEach(function(k){
-    if(!s[k]){s[k]={st:SEED[k].st,meet:SEED[k].meet,note:SEED[k].note};seeded=true;}
-  });
-  if(seeded){try{window.localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
-  return s;
+function readCache(){
+  try{var r=window.localStorage.getItem(CACHE);return r?JSON.parse(r):{};}
+  catch(e){return {};}
 }
-function save(){try{window.localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
-function rec(id){if(!state[id])state[id]={st:"Open",meet:"",note:""};return state[id];}
+function writeCache(){
+  try{window.localStorage.setItem(CACHE,JSON.stringify(state));}catch(e){}
+}
+function rec(id){
+  if(!state[id])state[id]={st:"Open",meet:"",note:""};
+  return state[id];
+}
 function stOf(id){return rec(id).st==="Set"?"Set":"Open";}
 function statusOf(v){return v==="Set"?STATUS[1]:STATUS[0];}
-function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
 
+/* ---------- sync ---------- */
+
+function setSync(s,text){
+  var n=document.getElementById("sync");
+  n.dataset.s=s;
+  n.textContent=text;
+}
+
+function pull(){
+  return fetch(API,{cache:"no-store"})
+    .then(function(r){
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      return r.json();
+    })
+    .then(function(data){
+      if(!data||typeof data.state!=="object")throw new Error("bad payload");
+      offline=false;
+
+      // Don't yank the ground out from under someone mid-keystroke.
+      if(editing()){setSync("live","Shared · live");return;}
+
+      var incoming=JSON.stringify(data.state);
+      var current=JSON.stringify(pick(Object.keys(data.state)));
+      if(incoming!==current){
+        Object.keys(data.state).forEach(function(id){state[id]=data.state[id];});
+        writeCache();
+        render();
+      }
+      setSync("live","Shared · live");
+    })
+    .catch(function(){
+      offline=true;
+      setSync("offline","Offline · saved on this device only");
+    });
+}
+
+function pick(ids){
+  var o={};
+  ids.forEach(function(id){if(state[id])o[id]=state[id];});
+  return o;
+}
+
+function push(id){
+  pending[id]=true;
+  if(timers[id])window.clearTimeout(timers[id]);
+  setSync("saving","Saving");
+  timers[id]=window.setTimeout(function(){
+    var body=JSON.stringify({id:id,rec:rec(id)});
+    fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:body})
+      .then(function(r){
+        if(!r.ok)throw new Error("HTTP "+r.status);
+        delete pending[id];
+        offline=false;
+        if(Object.keys(pending).length===0)setSync("live","Shared · saved");
+      })
+      .catch(function(){
+        offline=true;
+        setSync("offline","Offline · saved on this device only");
+      });
+  },PUSH_MS);
+}
+
+function editing(){
+  var a=document.activeElement;
+  return !!(a&&a.closest&&a.closest("#tb"));
+}
+
+/* ---------- rendering ---------- */
+
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
 function cell(cls,label){var td=el("td",cls);if(label)td.setAttribute("data-label",label);return td;}
 
 function row(p){
@@ -178,7 +257,7 @@ function row(p){
   var mi=document.createElement("input");
   mi.type="text";mi.className="cell";mi.value=r.meet;mi.placeholder="Wed 10:00am";
   mi.setAttribute("aria-label","Meeting time for "+p.name);
-  mi.addEventListener("input",function(){r.meet=mi.value;save();});
+  mi.addEventListener("input",function(){r.meet=mi.value;writeCache();push(p.id);});
   c2.appendChild(mi);tr.appendChild(c2);
 
   var c3=cell("st");
@@ -192,7 +271,7 @@ function row(p){
   });
   ss.value=stOf(p.id);
   ss.addEventListener("change",function(){
-    r.st=ss.value;save();render();
+    r.st=ss.value;writeCache();push(p.id);render();
   });
   c3.appendChild(ss);tr.appendChild(c3);
 
@@ -200,7 +279,7 @@ function row(p){
   var ni=document.createElement("input");
   ni.type="text";ni.className="cell";ni.value=r.note;ni.placeholder="—";
   ni.setAttribute("aria-label","Notes for "+p.name);
-  ni.addEventListener("input",function(){r.note=ni.value;save();});
+  ni.addEventListener("input",function(){r.note=ni.value;writeCache();push(p.id);});
   c4.appendChild(ni);tr.appendChild(c4);
 
   return tr;
@@ -224,15 +303,12 @@ function render(){
     left.appendChild(document.createTextNode(g.name+" · "+members.length));
     b.appendChild(left);
     b.appendChild(el("span","cnt",g.note));
-    b.addEventListener("click",function(){
-      closed[g.v]=!closed[g.v];
-      render();
-    });
+    b.addEventListener("click",function(){closed[g.v]=!closed[g.v];render();});
     td.appendChild(b);
     trp.appendChild(td);
     tb.appendChild(trp);
 
-    if(closed[g.v]) return;
+    if(closed[g.v])return;
 
     if(!members.length){
       var tre=document.createElement("tr");
@@ -245,7 +321,7 @@ function render(){
       return;
     }
 
-    members.forEach(function(p){ tb.appendChild(row(p)); });
+    members.forEach(function(p){tb.appendChild(row(p));});
   });
 
   var set=PEOPLE.filter(function(p){return stOf(p.id)==="Set";}).length;
@@ -253,7 +329,14 @@ function render(){
     set+" of "+PEOPLE.length+" booked · "+(PEOPLE.length-set)+" still to schedule";
 }
 
+/* ---------- boot ---------- */
+
 render();
+pull();
+window.setInterval(pull,POLL_MS);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)pull();
+});
 })();
 </script>
 </body>
