@@ -6,41 +6,25 @@
 <title>Barsys Intro Rounds</title>
 <style>
 :root{--ink:#161616;--mut:#77776f;--faint:#b3b3ac;--line:#e6e6e2;
-  --green:#2f7d55;--greenbg:#e9f3ec;--amber:#8a5605;--amberbg:#fdf0d9;--red:#9c2b20;--redbg:#fbe4e1;--blue:#2c5f88;--bluebg:#e8f0f6;
-  --pad:clamp(16px,4vw,28px);--stick:60px}
+  --green:#2f7d55;--greenbg:#e9f3ec;
+  --pad:clamp(16px,4vw,28px);--stick:56px}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
-.wrap{max-width:900px;margin:0 auto;padding:clamp(24px,5vw,48px) var(--pad) 80px}
+.wrap{max-width:820px;margin:0 auto;padding:clamp(24px,5vw,48px) var(--pad) 80px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
 h1{font-size:clamp(22px,5.4vw,30px);letter-spacing:-.4px;margin-bottom:6px}
 .sub{font-size:clamp(13px,3.2vw,14px);color:var(--mut)}
 .sub b{color:var(--ink);font-weight:600}
-
-/* controls */
-.controls{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
-  padding:14px 0;border-bottom:1px solid var(--line);margin:clamp(24px,5vw,36px) 0 6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.f{font-size:13px;padding:7px 12px;border:1px solid var(--line);background:#fff;border-radius:99px;white-space:nowrap;display:inline-flex;align-items:center;min-height:34px}
-.f:hover{border-color:var(--ink)}
-.f[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.f .n{opacity:.5;margin-left:5px;font-variant-numeric:tabular-nums}
-.sep{width:1px;height:22px;background:var(--line);margin:0 2px;flex:none}
-.tally{margin-left:auto;font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
-@media screen and (max-width:820px){
-  .controls{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-ms-overflow-style:none;
-    margin-inline:calc(var(--pad)*-1);padding:11px var(--pad);gap:6px}
-  .controls::-webkit-scrollbar{display:none}
-  .f{flex:none;min-height:38px}
-  .tally{margin-left:6px}
-}
+.tally{margin-top:18px;padding-bottom:4px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 
 /* table */
 .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-@media screen and (min-width:820px){.tablewrap{overflow:visible}}
-table.t{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed;min-width:720px}
-table.t col.c-who{width:auto}table.t col.c-lead{width:120px}
-table.t col.c-meet{width:150px}table.t col.c-st{width:136px}table.t col.c-note{width:190px}
-table.t thead th{position:sticky;top:var(--stick);z-index:10;background:#fff;
+@media screen and (min-width:760px){.tablewrap{overflow:visible}}
+table.t{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed;min-width:640px}
+table.t col.c-who{width:auto}table.t col.c-meet{width:160px}
+table.t col.c-st{width:150px}table.t col.c-note{width:200px}
+table.t thead th{position:sticky;top:0;z-index:10;background:#fff;
   text-align:left;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);font-weight:700;padding:12px;
   border-bottom:0;box-shadow:inset 0 -1px 0 var(--ink)}
 table.t td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle;line-height:1.45}
@@ -50,30 +34,26 @@ tr.phase button:hover{color:var(--ink)}
 tr.phase .cnt{font-weight:600;letter-spacing:0;text-transform:none;font-size:13px;white-space:nowrap}
 tr.phase .chev{display:inline-block;transition:transform .15s;margin-right:8px}
 tr.phase.closed .chev{transform:rotate(-90deg)}
+tr.empty-row td{color:var(--mut);font-size:13.5px;padding:14px 12px}
 td.who{font-weight:700}
 td.who small{display:block;color:var(--mut);font-size:12.5px;font-weight:400;margin-top:1px}
 td.st{white-space:nowrap}
-.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
-select.pill{border:0;appearance:none;-webkit-appearance:none;cursor:pointer;font:inherit;font-size:12px;font-weight:700;padding:3px 22px 3px 10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23777' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;max-width:100%}
+select.pill{display:inline-block;border:0;appearance:none;-webkit-appearance:none;cursor:pointer;font:inherit;font-size:12px;font-weight:700;
+  padding:3px 22px 3px 10px;border-radius:99px;max-width:100%;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23777' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center}
 select.pill:hover{filter:brightness(.96)}
-.p-Done{background:var(--greenbg);color:var(--green)}
-.p-On{background:var(--bluebg);color:var(--blue)}
-.p-At{background:var(--amberbg);color:var(--amber)}
-.p-Blocked{background:var(--redbg);color:var(--red)}
-.p-Not{background:#f1f1ee;color:var(--mut)}
-select.lead{border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:13px;padding:5px 8px;width:100%;cursor:pointer}
-select.lead:hover{border-color:var(--ink)}
-select.lead[data-v=""]{color:var(--faint)}
+.p-Set{background:var(--greenbg);color:var(--green)}
+.p-Open{background:#f1f1ee;color:var(--mut)}
 input.cell{border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:13px;padding:5px 8px;width:100%;color:var(--ink)}
 input.cell:hover{border-color:var(--faint)}
 input.cell:focus{border-color:var(--ink);outline:none}
 input.cell::placeholder{color:var(--faint)}
 :where(button,select,input):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 tr.hide{display:none}
-.empty{padding:40px;text-align:center;color:var(--mut)}
 
 /* phone: table becomes cards */
-@media screen and (max-width:820px){
+@media screen and (max-width:760px){
   .tablewrap{overflow-x:visible}
   table.t{display:block;min-width:0;table-layout:auto;font-size:14.5px}
   table.t colgroup,table.t thead{display:none}
@@ -81,27 +61,27 @@ tr.hide{display:none}
   tr.phase{display:block}
   tr.phase td{display:block;padding:0!important;border-bottom:1px solid var(--line)}
   tr.phase button{padding:24px 2px 10px;flex-wrap:wrap;gap:6px;font-size:12.5px;letter-spacing:1.3px}
-  table.t tbody tr:not(.phase){display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:start;
+  tr.empty-row{display:block}
+  tr.empty-row td{display:block;border:0;padding:14px 2px!important}
+  table.t tbody tr:not(.phase):not(.empty-row){display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:start;
     border:1px solid var(--line);border-radius:12px;margin:10px 0 0;padding:13px 14px 14px}
   table.t tbody tr.hide{display:none}
-  table.t td{display:block;border:0;padding:0;width:auto!important;line-height:1.5}
+  table.t tbody tr:not(.phase):not(.empty-row) td{display:block;border:0;padding:0;width:auto!important;line-height:1.5}
   td.who{grid-column:1;grid-row:1;padding-right:4px}
   td.st{grid-column:2;grid-row:1;justify-self:end}
-  td.lead{grid-column:1;grid-row:2;padding-top:11px;max-width:170px}
-  td.meet{grid-column:2;grid-row:2;padding-top:11px;min-width:130px}
+  td.meet{grid-column:1/-1;grid-row:2;padding-top:11px}
   td.note{grid-column:1/-1;grid-row:3;padding-top:11px}
-  td.lead::before,td.meet::before,td.note::before{content:attr(data-label);display:block;font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:3px}
+  td.meet::before,td.note::before{content:attr(data-label);display:block;font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:3px}
   select.pill{font-size:16px;padding:6px 26px 6px 12px;background-position:right 9px center}
-  select.lead,input.cell{font-size:16px;padding:7px 9px}
-  .empty{padding:32px 16px}
+  input.cell{font-size:16px;padding:7px 9px}
 }
 @media screen and (max-width:400px){
-  table.t tbody tr:not(.phase){grid-template-columns:1fr;gap:0;padding:12px}
-  td.who,td.st,td.lead,td.meet,td.note{grid-column:1;grid-row:auto;justify-self:start;max-width:none}
+  table.t tbody tr:not(.phase):not(.empty-row){grid-template-columns:1fr;gap:0;padding:12px}
+  td.who,td.st,td.meet,td.note{grid-column:1;grid-row:auto;justify-self:start}
   td.st{padding-top:10px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
-@media print{.controls{display:none}.tablewrap{overflow:visible}table.t{min-width:0}tr.hide{display:table-row}}
+@media print{.tablewrap{overflow:visible}table.t{min-width:0}tr.hide{display:table-row}}
 </style>
 </head>
 <body>
@@ -110,19 +90,18 @@ tr.hide{display:none}
 
 <header>
   <h1>Intro rounds</h1>
-  <div class="sub">Fifteen 15&ndash;30 minute intros &mdash; every owner on the KPI plan, plus Jordan.<br><b>Michael and Gabe</b>, Biz Ops, week one.</div>
+  <div class="sub">Fourteen 15&ndash;30 minute intros &mdash; every owner on the KPI plan.<br><b>Michael and Gabe</b>, Biz Ops, week one.</div>
 </header>
 
-<div class="controls" id="controls"></div>
+<div class="tally" id="tally"></div>
 
 <div class="tablewrap">
 <table class="t">
-  <colgroup><col class="c-who"><col class="c-lead"><col class="c-meet"><col class="c-st"><col class="c-note"></colgroup>
-  <thead><tr><th>Person</th><th>Lead</th><th>When</th><th>Status</th><th>Notes</th></tr></thead>
+  <colgroup><col class="c-who"><col class="c-meet"><col class="c-st"><col class="c-note"></colgroup>
+  <thead><tr><th>Person</th><th>When</th><th>Status</th><th>Notes</th></tr></thead>
   <tbody id="tb"></tbody>
 </table>
 </div>
-<div class="empty" id="empty" hidden>Nothing here.</div>
 
 </div>
 
@@ -130,134 +109,79 @@ tr.hide{display:none}
 (function(){
 "use strict";
 
-var KEY="barsys_intro_rounds_v2";
+var KEY="barsys_intro_rounds_v4";
 
 var STATUS=[
-  {v:"Not",    label:"Not started", cls:"p-Not"},
-  {v:"At",     label:"Reached out", cls:"p-At"},
-  {v:"On",     label:"Scheduled",   cls:"p-On"},
-  {v:"Done",   label:"Met",         cls:"p-Done"},
-  {v:"Blocked",label:"Chasing",     cls:"p-Blocked"}
+  {v:"Open",label:"TBD",        cls:"p-Open"},
+  {v:"Set", label:"On calendar",cls:"p-Set"}
 ];
 
-var PHASES=[
-  {id:"p1",name:"This week",  note:"They own the numbers in dispute"},
-  {id:"p2",name:"Next",       note:"Revenue lines and operations"},
-  {id:"p3",name:"Later",      note:"Content, product and brand"}
+var GROUPS=[
+  {v:"Set", name:"Set",note:"Meetings on the calendar",empty:"Nothing booked yet."},
+  {v:"Open",name:"TBD",note:"Still to be scheduled",   empty:"Everyone is booked."}
 ];
 
 var PEOPLE=[
-  {id:"jordan",   ph:"p1",name:"Jordan",   role:"Owns the KPI plan"},
-  {id:"marisol",  ph:"p1",name:"Marisol",  role:"Marketing org rollup"},
-  {id:"madeleine",ph:"p1",name:"Madeleine",role:"Channel revenue"},
-  {id:"ben",      ph:"p1",name:"Ben",      role:"Finance ops"},
-  {id:"sepideh",  ph:"p1",name:"Sepideh",  role:"Investor reporting, financing"},
-
-  {id:"frank",    ph:"p2",name:"Frank",    role:"New revenue and partnerships"},
-  {id:"katie",    ph:"p2",name:"Katie",    role:"Lifecycle, app, ShopMy"},
-  {id:"austin",   ph:"p2",name:"Austin",   role:"Fulfillment, reviews, Canada"},
-  {id:"lexi",     ph:"p2",name:"Lexi",     role:"Creator prospecting"},
-
-  {id:"gosia",    ph:"p3",name:"Gosia",    role:"Organic social and LIVE"},
-  {id:"grace",    ph:"p3",name:"Grace",    role:"PR and UberEats"},
-  {id:"thomas",   ph:"p3",name:"Thomas",   role:"Creative production"},
-  {id:"mayank",   ph:"p3",name:"Mayank",   role:"App and Braze engineering"},
-  {id:"fareed",   ph:"p3",name:"Fareed",   role:"Support platform, mixology"},
-  {id:"hali",     ph:"p3",name:"Hali",     role:"Speakeasy and experiential"}
+  {id:"marisol",  name:"Marisol",  role:"Marketing org rollup"},
+  {id:"madeleine",name:"Madeleine",role:"Channel revenue"},
+  {id:"ben",      name:"Ben",      role:"Finance ops"},
+  {id:"sepideh",  name:"Sepideh",  role:"Investor reporting, financing"},
+  {id:"frank",    name:"Frank",    role:"New revenue and partnerships"},
+  {id:"katie",    name:"Katie",    role:"Lifecycle, app, ShopMy"},
+  {id:"austin",   name:"Austin",   role:"Fulfillment, reviews, Canada"},
+  {id:"lexi",     name:"Lexi",     role:"Creator prospecting"},
+  {id:"gosia",    name:"Gosia",    role:"Organic social and LIVE"},
+  {id:"grace",    name:"Grace",    role:"PR and UberEats"},
+  {id:"thomas",   name:"Thomas",   role:"Creative production"},
+  {id:"mayank",   name:"Mayank",   role:"App and Braze engineering"},
+  {id:"fareed",   name:"Fareed",   role:"Support platform, mixology"},
+  {id:"hali",     name:"Hali",     role:"Speakeasy and experiential"}
 ];
 
-var LEADS=["","Michael","Gabe","Both"];
-
-/* Meetings already set. Applied once, on a person with nothing stored yet —
-   edits in the browser win from then on. */
+/* Meetings already booked. Applied once, to a person with nothing stored yet —
+   edits made in the browser win from then on. */
 var SEED={
-  thomas:{st:"On",lead:"",meet:"Wed 10:00am",note:""}
+  thomas:{st:"Set",meet:"Wed 10:00am",note:""}
 };
 
-var state=load(), filter={key:"all",val:"all"}, closed={};
+var state=load(), closed={};
 
 function load(){
   var s={};
   try{var r=window.localStorage.getItem(KEY);if(r)s=JSON.parse(r);}catch(e){}
   var seeded=false;
   Object.keys(SEED).forEach(function(k){
-    if(!s[k]){s[k]={st:SEED[k].st,lead:SEED[k].lead,meet:SEED[k].meet,note:SEED[k].note};seeded=true;}
+    if(!s[k]){s[k]={st:SEED[k].st,meet:SEED[k].meet,note:SEED[k].note};seeded=true;}
   });
   if(seeded){try{window.localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
   return s;
 }
 function save(){try{window.localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
-function rec(id){if(!state[id])state[id]={st:"Not",lead:"",meet:"",note:""};return state[id];}
-function statusOf(v){for(var i=0;i<STATUS.length;i++){if(STATUS[i].v===v)return STATUS[i];}return STATUS[0];}
+function rec(id){if(!state[id])state[id]={st:"Open",meet:"",note:""};return state[id];}
+function stOf(id){return rec(id).st==="Set"?"Set":"Open";}
+function statusOf(v){return v==="Set"?STATUS[1]:STATUS[0];}
 function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
-function count(fn){var n=0;PEOPLE.forEach(function(p){if(fn(rec(p.id),p))n++;});return n;}
-
-function renderControls(){
-  var c=document.getElementById("controls");
-  c.textContent="";
-
-  function btn(label,key,val,n){
-    var b=el("button","f");
-    b.appendChild(document.createTextNode(label));
-    if(n!=null)b.appendChild(el("span","n",String(n)));
-    b.setAttribute("aria-pressed",String(filter.key===key&&filter.val===val));
-    b.addEventListener("click",function(){setFilter(key,val);});
-    c.appendChild(b);
-  }
-
-  btn("Everyone","all","all",PEOPLE.length);
-  btn("Still open","open","open",count(function(r){return r.st!=="Done";}));
-  c.appendChild(el("span","sep"));
-  btn("Michael","lead","Michael",count(function(r){return r.lead==="Michael";}));
-  btn("Gabe","lead","Gabe",count(function(r){return r.lead==="Gabe";}));
-  btn("Unassigned","lead","",count(function(r){return r.lead==="";}));
-
-  var booked=count(function(r){return r.st==="On"||r.st==="Done";});
-  c.appendChild(el("span","tally",booked+" of "+PEOPLE.length+" booked"));
-}
-
-function setFilter(key,val){
-  if(filter.key===key&&filter.val===val)filter={key:"all",val:"all"};
-  else filter={key:key,val:val};
-  renderControls();applyFilter();
-}
 
 function cell(cls,label){var td=el("td",cls);if(label)td.setAttribute("data-label",label);return td;}
 
-function row(p,ph){
+function row(p){
   var r=rec(p.id);
   var tr=document.createElement("tr");
   tr.dataset.person=p.id;
-  tr.dataset.phase=ph.id;
 
   var c1=cell("who");
   c1.appendChild(document.createTextNode(p.name));
   c1.appendChild(el("small",null,p.role));
   tr.appendChild(c1);
 
-  var c2=cell("lead","Lead");
-  var sl=document.createElement("select");
-  sl.className="lead";
-  LEADS.forEach(function(L){
-    var o=document.createElement("option");
-    o.value=L;o.textContent=L===""?"—":L;
-    sl.appendChild(o);
-  });
-  sl.value=r.lead;sl.dataset.v=r.lead;
-  sl.setAttribute("aria-label","Lead for "+p.name);
-  sl.addEventListener("change",function(){
-    r.lead=sl.value;sl.dataset.v=sl.value;save();renderControls();applyFilter();
-  });
-  c2.appendChild(sl);tr.appendChild(c2);
-
-  var c3=cell("meet","When");
+  var c2=cell("meet","When");
   var mi=document.createElement("input");
-  mi.type="text";mi.className="cell";mi.value=r.meet;mi.placeholder="Tue 2:30pm";
+  mi.type="text";mi.className="cell";mi.value=r.meet;mi.placeholder="Wed 10:00am";
   mi.setAttribute("aria-label","Meeting time for "+p.name);
   mi.addEventListener("input",function(){r.meet=mi.value;save();});
-  c3.appendChild(mi);tr.appendChild(c3);
+  c2.appendChild(mi);tr.appendChild(c2);
 
-  var c4=cell("st");
+  var c3=cell("st");
   var ss=document.createElement("select");
   ss.className="pill "+statusOf(r.st).cls;
   ss.setAttribute("aria-label","Status for "+p.name);
@@ -266,86 +190,70 @@ function row(p,ph){
     o.value=s.v;o.textContent=s.label;
     ss.appendChild(o);
   });
-  ss.value=r.st;
+  ss.value=stOf(p.id);
   ss.addEventListener("change",function(){
-    r.st=ss.value;
-    ss.className="pill "+statusOf(ss.value).cls;
-    save();renderControls();applyFilter();
+    r.st=ss.value;save();render();
   });
-  c4.appendChild(ss);tr.appendChild(c4);
+  c3.appendChild(ss);tr.appendChild(c3);
 
-  var c5=cell("note","Notes");
+  var c4=cell("note","Notes");
   var ni=document.createElement("input");
   ni.type="text";ni.className="cell";ni.value=r.note;ni.placeholder="—";
   ni.setAttribute("aria-label","Notes for "+p.name);
   ni.addEventListener("input",function(){r.note=ni.value;save();});
-  c5.appendChild(ni);tr.appendChild(c5);
+  c4.appendChild(ni);tr.appendChild(c4);
 
   return tr;
 }
 
-function renderTable(){
+function render(){
   var tb=document.getElementById("tb");
   tb.textContent="";
 
-  PHASES.forEach(function(ph){
+  GROUPS.forEach(function(g){
+    var members=PEOPLE.filter(function(p){return stOf(p.id)===g.v;});
+
     var trp=document.createElement("tr");
-    trp.className="phase";
-    trp.dataset.phase=ph.id;
+    trp.className="phase"+(closed[g.v]?" closed":"");
     var td=document.createElement("td");
-    td.colSpan=5;
+    td.colSpan=4;
     var b=document.createElement("button");
-    b.setAttribute("aria-expanded","true");
+    b.setAttribute("aria-expanded",String(!closed[g.v]));
     var left=document.createElement("span");
     left.appendChild(el("span","chev","▾"));
-    left.appendChild(document.createTextNode(ph.name));
+    left.appendChild(document.createTextNode(g.name+" · "+members.length));
     b.appendChild(left);
-    b.appendChild(el("span","cnt",ph.note));
+    b.appendChild(el("span","cnt",g.note));
     b.addEventListener("click",function(){
-      closed[ph.id]=!closed[ph.id];
-      trp.classList.toggle("closed",closed[ph.id]);
-      b.setAttribute("aria-expanded",String(!closed[ph.id]));
-      applyFilter();
+      closed[g.v]=!closed[g.v];
+      render();
     });
     td.appendChild(b);
     trp.appendChild(td);
     tb.appendChild(trp);
 
-    PEOPLE.filter(function(p){return p.ph===ph.id;}).forEach(function(p){
-      tb.appendChild(row(p,ph));
-    });
+    if(closed[g.v]) return;
+
+    if(!members.length){
+      var tre=document.createElement("tr");
+      tre.className="empty-row";
+      var tde=document.createElement("td");
+      tde.colSpan=4;
+      tde.textContent=g.empty;
+      tre.appendChild(tde);
+      tb.appendChild(tre);
+      return;
+    }
+
+    members.forEach(function(p){ tb.appendChild(row(p)); });
   });
+
+  var set=PEOPLE.filter(function(p){return stOf(p.id)==="Set";}).length;
+  document.getElementById("tally").textContent=
+    set+" of "+PEOPLE.length+" booked · "+(PEOPLE.length-set)+" still to schedule";
 }
 
-function matches(p){
-  var r=rec(p.id);
-  if(filter.key==="all")return true;
-  if(filter.key==="open")return r.st!=="Done";
-  if(filter.key==="lead")return r.lead===filter.val;
-  return true;
-}
-
-function applyFilter(){
-  var total=0;
-  PHASES.forEach(function(ph){
-    var shown=0;
-    PEOPLE.filter(function(p){return p.ph===ph.id;}).forEach(function(p){
-      var tr=document.querySelector('tr[data-person="'+p.id+'"]');
-      if(!tr)return;
-      var ok=matches(p);
-      if(ok)shown++;
-      tr.classList.toggle("hide",!ok||!!closed[ph.id]);
-    });
-    total+=shown;
-    var trp=document.querySelector('tr.phase[data-phase="'+ph.id+'"]');
-    if(trp)trp.classList.toggle("hide",shown===0);
-  });
-  document.getElementById("empty").hidden=total>0;
-}
-
-renderTable();
-renderControls();
-applyFilter();
+render();
 })();
 </script>
 </body>
